@@ -18,6 +18,9 @@ Sealgraf service only what the tool call contains:
 - `get_receipt`: the preauthorization id or receipt id (in the request path
   only).
 
+In demo mode (the word `demo` as the API key), the plugin sends
+nothing to Sealgraf: it makes the sample answers itself.
+
 During credential setup, the plugin sends the fixed integration identifier
 `dify` to the authenticated validation endpoint. Sealgraf records this as
 authenticated setup separately from purchase activity. On older self-hosted

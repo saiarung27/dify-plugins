@@ -15,9 +15,9 @@ credentials_for_provider:
     label:
       en_US: Sealgraf API Key
     placeholder:
-      en_US: Paste your Dify key (starts with see_)
+      en_US: Paste your Dify key (starts with see_), or type demo to look around
     help:
-      en_US: 'Get your free Dify key here: create a free Sealgraf account, set your spending limits, copy the key (starts with see_), then paste it above. The key can check purchases and read its own receipts; it can never change limits or approve a purchase.'
+      en_US: 'Get your free Dify key here: create a free Sealgraf account, set your spending limits, copy the key (starts with see_), then paste it above. The key can check purchases and read its own receipts; it can never change limits or approve a purchase. No account yet? Type demo to see sample answers first.'
     url: https://sealgraf.com/app/?integration=dify&source=dify_marketplace#/connect/dify/1
   sealgraf_base_url:
     type: text-input

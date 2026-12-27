@@ -8,7 +8,12 @@ from dify_plugin import ToolProvider
 from dify_plugin.entities.credential import CredentialCheckResult
 from dify_plugin.errors.tool import ToolProviderCredentialValidationError
 
-from sealgraf_client import SealgrafApiError, SealgrafError, client_from_credentials
+from sealgraf_client import (
+    SealgrafApiError,
+    SealgrafError,
+    client_from_credentials,
+    is_demo,
+)
 
 
 class SealgrafProvider(ToolProvider):
@@ -20,6 +25,11 @@ class SealgrafProvider(ToolProvider):
         Older self-hosted versions use the client's read-only fallback.
         A successful validation records setup separately from purchase checks.
         """
+        if is_demo(credentials):
+            # Sample answers only: no account, no network call.
+            return CredentialCheckResult(
+                status="valid", reason_code=None, retryable=False
+            )
         try:
             client = client_from_credentials(credentials)
         except SealgrafError as exc:

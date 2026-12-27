@@ -7,10 +7,19 @@ you approve it yourself first. After the purchase, the proof is sealed
 into a receipt nobody can rewrite.
 
 For anyone running a Dify workflow or agent that spends real money and
-wants a hard limit plus proof of every purchase. Sealgraf never moves
-money — your existing payment tool still makes the purchase.
+wants limits plus proof of every purchase. Sealgraf never moves
+money — your existing payment tool still makes the purchase. It can
+only stop a purchase that goes through the check: put the check before
+every step that pays, because Sealgraf cannot stop a payment that
+skips it.
 
-**Free to start. No card. About 5 minutes to set up.**
+**Free to start. No card. Getting your key takes about two minutes.**
+
+**Just looking?** Install the plugin and type `demo` as the API key.
+Check Permission then gives sample answers: up to $20 allowed, up to
+$50 needs approval, above that denied. No account, and nothing is
+sent to Sealgraf. Demo answers are marked `demo_` and are never a
+permission to buy.
 
 ## Setup (install first)
 
@@ -23,8 +32,8 @@ money — your existing payment tool still makes the purchase.
    Paste the key into **Sealgraf API Key**. Leave **Sealgraf Base URL**
    at its default. Save — a bad key fails right here, not mid-workflow. Validation uses
    Sealgraf's setup endpoint and does not create a purchase check.
-4. **Try it:** download the first-check workflow from
-   https://sealgraf.com/integrations/dify , import it in Dify Studio
+4. **Try it:** download the first-check workflow,
+   https://sealgraf.com/app/templates/dify-first-check.yml , import it in Dify Studio
    (Create → Import App), pick your saved Sealgraf credential in the
    Check permission node, and run it. The sample check is $1. It makes
    no payment — it only shows you the decision: allowed, denied, or
@@ -35,8 +44,10 @@ temporarily reserve budget; a check above your approval line creates a
 pending approval. It makes no payment. A receipt is produced only
 after a real completed purchase is reported.
 
-After the first check: to guard a real purchase, add the tools below
-to your own workflow in this order — check, then buy with your payment
+After the first check: to guard a real purchase, import the ready-made
+workflow https://sealgraf.com/app/templates/dify-guarded-purchase.yml
+and put your own order address in its **Place the order** step. Or add
+the tools below to your own workflow in this order — check, then buy with your payment
 tool, then complete to seal the receipt. The full recipe, with the
 exact nodes, is at https://sealgraf.com/integrations/dify
 

@@ -50,6 +50,8 @@ CATEGORIES: tuple[str, ...] = (
     "transport",
     "entertainment",
     "health",
+    "electronics",
+    "bills",
     "supplies",
     "materials",
     "equipment",
@@ -76,6 +78,17 @@ PAYMENT_PROVENANCES = frozenset(
 
 _LAST4 = re.compile(r"[0-9]{4}")
 _CURRENCY = re.compile(r"[A-Za-z]{3}")
+
+
+# Typing this word as the API key turns on the demo: sample answers, made
+# here, with no account and no network call.
+DEMO_KEY = "demo"
+DEMO_ASK_ABOVE_MINOR = 2_000
+DEMO_MAX_MINOR = 5_000
+GET_KEY_URL = (
+    "https://sealgraf.com/app/?integration=dify&source=dify_marketplace"
+    "#/connect/dify/1"
+)
 
 
 class SealgrafError(Exception):
@@ -124,6 +137,12 @@ class SealgrafClient:
             raise SealgrafError(
                 "Sealgraf API key is missing. Set the agent-scope API key "
                 "in the Sealgraf provider credentials."
+            )
+        if key.lower() == DEMO_KEY:
+            raise SealgrafError(
+                "Demo mode only answers Check Permission, with sample answers. "
+                "Nothing can be approved, bought or sealed. Get your free Dify "
+                f"key to use this tool: {GET_KEY_URL}"
             )
         self.base_url = normalize_base_url(base_url)
         self._http = httpx.Client(
@@ -283,6 +302,36 @@ class SealgrafClient:
         """GET /v1/receipts/{id} — receipt row + completion summary."""
         return self._request("GET", f"/v1/receipts/{receipt_id}",
                              expected=(200,))
+
+
+def is_demo(credentials: dict | None) -> bool:
+    key = (credentials or {}).get("sealgraf_api_key")
+    return isinstance(key, str) and key.strip().lower() == DEMO_KEY
+
+
+def demo_check_result(*, category: str, amount_minor: int,
+                      currency: str | None) -> dict:
+    """A sample answer that nothing can mistake for a permission.
+
+    The outcome is never one of DECISION_OUTCOMES, there is no decision
+    token, and the check id is a fixed word that no server issued.
+    """
+    if amount_minor > DEMO_MAX_MINOR:
+        outcome, reason = "demo_deny", "over_per_purchase_limit"
+    elif amount_minor > DEMO_ASK_ABOVE_MINOR:
+        outcome, reason = "demo_needs_approval", "over_human_approval_threshold"
+    else:
+        outcome, reason = "demo_allow", "ok"
+    return {
+        "demo": True,
+        "preauth_id": "demo_check",
+        "state": "demo",
+        "outcome": outcome,
+        "reason_code": reason,
+        "amount_minor": amount_minor,
+        "currency": currency or "USD",
+        "category": category,
+    }
 
 
 def client_from_credentials(

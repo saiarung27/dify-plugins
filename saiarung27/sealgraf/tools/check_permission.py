@@ -11,7 +11,10 @@ from dify_plugin.entities.tool import ToolInvokeMessage
 from sealgraf_client import (
     CATEGORIES,
     SealgrafError,
+    GET_KEY_URL,
     client_from_credentials,
+    demo_check_result,
+    is_demo,
     optional_str,
     parse_check_result,
     require_amount_minor,
@@ -53,6 +56,23 @@ class CheckPermissionTool(Tool):
                 "idempotency_key must be at least 8 characters "
                 "(the Sealgraf API refuses shorter keys)."
             )
+        if is_demo(self.runtime.credentials):
+            result = demo_check_result(
+                category=category, amount_minor=amount_minor, currency=currency
+            )
+            yield self.create_json_message(result)
+            meaning = {
+                "demo_allow": "within the sample limits, so it would be allowed",
+                "demo_needs_approval": "above the sample $20 line, so you would "
+                "be asked to approve it first",
+                "demo_deny": "above the sample $50 limit, so it would be denied",
+            }[result["outcome"]]
+            yield self.create_text_message(
+                f"DEMO, not a permission: this purchase is {meaning}. No Sealgraf "
+                "account was used and nothing was checked for real. Do not buy. "
+                f"Get your free Dify key to set your own limits: {GET_KEY_URL}"
+            )
+            return
         client = client_from_credentials(self.runtime.credentials)
         data = client.check_permission(
             category=category,
