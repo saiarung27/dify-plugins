@@ -1,44 +1,62 @@
 # Sealgraf for Dify
 
-Spend approval for AI agents, as Dify tools. An agent workflow checks a
-purchase **before** buying; above a limit the owner set, the owner approves
-on their own Sealgraf surface; after the purchase, the completion evidence
-is sealed into a receipt neither side can rewrite.
+**Cap what your Dify workflow can spend.** Before your workflow buys
+anything — a paid API call, a tool, a service — Sealgraf checks it
+against limits you set. Under your line: allowed. Above your line:
+you approve it yourself first. After the purchase, the proof is sealed
+into a receipt nobody can rewrite.
+
+For anyone running a Dify workflow or agent that spends real money and
+wants a hard limit plus proof of every purchase. Sealgraf never moves
+money — your existing payment tool still makes the purchase.
+
+**Free to start. No card. About 5 minutes to set up.**
+
+## Setup (install first)
+
+1. **Install Sealgraf** in Dify (the Install button on this page).
+2. **Get your free Dify key:**
+   https://sealgraf.com/app/?integration=dify&source=dify_marketplace#/connect/dify/1
+   Create a free account, set your spending limits, and copy the key
+   it shows you. The key starts with `see_`.
+3. **In Dify**, open Sealgraf → Authorizations → add a credential.
+   Paste the key into **Sealgraf API Key**. Leave **Sealgraf Base URL**
+   at its default. Save — a bad key fails right here, not mid-workflow. Validation uses
+   Sealgraf's setup endpoint and does not create a purchase check.
+4. **Try it:** download the first-check workflow from
+   https://sealgraf.com/integrations/dify , import it in Dify Studio
+   (Create → Import App), pick your saved Sealgraf credential in the
+   Check permission node, and run it. The sample check is $1. It makes
+   no payment — it only shows you the decision: allowed, denied, or
+   waiting for your approval.
+
+The sample workflow creates one real permission check and can
+temporarily reserve budget; a check above your approval line creates a
+pending approval. It makes no payment. A receipt is produced only
+after a real completed purchase is reported.
+
+After the first check: to guard a real purchase, add the tools below
+to your own workflow in this order — check, then buy with your payment
+tool, then complete to seal the receipt. The full recipe, with the
+exact nodes, is at https://sealgraf.com/integrations/dify
 
 ## Tools
 
-| Tool | What it does |
-|---|---|
-| `check_permission` | Ask before a purchase. Returns `allow` (with a single-use decision token), `deny`, or `needs_human_approval` (with the preauth id to resume with). |
-| `claim_decision_token` | After the owner approves an ask, claim the single-use decision token with the same API key that ran the check. |
-| `complete_purchase` | Submit completion evidence after the purchase; returns the sealed receipt. |
-| `get_receipt` | Read back state. Give exactly one id: a `preauth_id` (reads `GET /v1/preauthorize/{id}` — the check's current state and decision) or a `receipt_id` (reads `GET /v1/receipts/{id}` — the sealed receipt). |
+- **Check Permission** — ask before a purchase. Returns one of:
+  allowed, denied, or needs your approval.
+- **Claim Decision Token** — after you approve a purchase that was
+  waiting, claim the one-time token that lets the workflow proceed.
+- **Complete Purchase** — after the purchase happens, send the proof.
+  Sealgraf seals it into a receipt.
+- **Get Receipt / Check Status** — read back a check's current state,
+  or a sealed receipt.
 
-## Setup
+## Amounts
 
-1. [Get your Dify key](https://sealgraf.com/app/?integration=dify&source=dify_marketplace#/connect/dify/1). Sign in or create an account, set Dify's spending limits, and copy the key.
-2. In Dify, install Sealgraf and paste that key into **Sealgraf API Key**. Keep **Sealgraf Base URL** at its default, then save.
-3. [Download the first-check workflow](https://sealgraf.com/app/templates/dify-first-check.yml). In Dify Studio, choose **Import DSL file**, select the downloaded file, and choose your saved Sealgraf credentials in the **Check permission** node.
-4. Run with the default sample amount of 100 minor units ($1 for a USD limit), or enter another amount. Read the decision and its check ID in the output. Category and amount must match your own configured limits.
+Amounts are in cents: $1 is `100`, $42.50 is `4250`. Entering `1`
+means one cent, not one dollar.
 
-This workflow creates one real permission check. An allowed check can temporarily reserve budget, and a check above your approval threshold can create a pending approval. It stops at the decision and has no payment or completion node. A receipt is produced only after a real completed purchase is reported.
-
-Credential validation uses the authenticated setup endpoint. Older self-hosted Sealgraf versions fall back to a receipt-list read. Validation does not create a purchase check.
-
-## The spend loop
-
-```
-check_permission ── allow ──────────────► complete_purchase ──► get_receipt
-       │
-       └─ needs_human_approval ─► (owner approves in Sealgraf)
-                                 claim_decision_token ─► complete_purchase
-       │
-       └─ deny ─► do not buy
-```
-
-Amounts are always integer minor units (cents): $42.50 is `4250`.
-
-## Chaining the tools in a workflow
+## Chaining the tools in a workflow (technical)
 
 The fields a later node needs — `preauth_id` from `check_permission`,
 `decision_token` from `claim_decision_token` — are declared in each
@@ -87,4 +105,4 @@ read as permission.
 
 ## Source repository
 
-https://github.com/saiarung27/dify-plugins/tree/sealgraf-source-v0.1.0/saiarung27/sealgraf
+https://github.com/saiarung27/dify-plugins/tree/sealgraf-source-v0.1.3/saiarung27/sealgraf

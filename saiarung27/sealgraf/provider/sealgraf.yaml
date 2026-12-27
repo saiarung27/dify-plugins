@@ -4,7 +4,7 @@ identity:
   label:
     en_US: Sealgraf
   description:
-    en_US: Spend approval for AI agents — check before a purchase, owner approval above a limit, sealed receipts.
+    en_US: Cap what your Dify workflow can spend — check before buying, you approve above your line, sealed receipt after. Free to start.
   icon: icon.svg
   tags:
     - finance
@@ -15,9 +15,9 @@ credentials_for_provider:
     label:
       en_US: Sealgraf API Key
     placeholder:
-      en_US: Paste an agent-scope Sealgraf API key
+      en_US: Paste your Dify key (starts with see_)
     help:
-      en_US: Use Get API key to sign in or create an account, set your Dify spending limits, and copy the key. Paste it here, then save. The key can check purchases and read its own receipts; it can never change limits or approve a purchase.
+      en_US: 'Get your free Dify key here: create a free Sealgraf account, set your spending limits, copy the key (starts with see_), then paste it above. The key can check purchases and read its own receipts; it can never change limits or approve a purchase.'
     url: https://sealgraf.com/app/?integration=dify&source=dify_marketplace#/connect/dify/1
   sealgraf_base_url:
     type: text-input

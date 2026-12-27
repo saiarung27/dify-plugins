@@ -131,7 +131,7 @@ class SealgrafClient:
             headers={
                 "X-API-Key": key,
                 "Content-Type": "application/json",
-                "User-Agent": "sealgraf-dify-plugin/0.1.2",
+                "User-Agent": "sealgraf-dify-plugin/0.1.3",
             },
             timeout=_TIMEOUT,
             transport=transport,
